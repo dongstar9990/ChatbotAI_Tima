@@ -128,7 +128,7 @@ async def list_messages(
     result = await db.execute(
         select(Message)
         .where(*filters)
-        .order_by(Message.created_at.desc())
+        .order_by(Message.created_at.desc(), Message.id.desc())
         .limit(limit)
         .offset(offset)
     )

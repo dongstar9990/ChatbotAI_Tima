@@ -1,0 +1,2 @@
+ALTER TABLE conversation
+    ADD COLUMN IF NOT EXISTS profile_pic VARCHAR(2048);

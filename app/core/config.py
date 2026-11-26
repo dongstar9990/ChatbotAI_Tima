@@ -14,6 +14,7 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 # =========================
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+FAQ_ADMIN_API_KEY = os.getenv("FAQ_ADMIN_API_KEY")
 
 # Facebook Messenger Send API
 FB_GRAPH_API_VERSION = os.getenv("FB_GRAPH_API_VERSION", "v23.0")

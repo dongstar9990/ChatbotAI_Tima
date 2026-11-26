@@ -38,7 +38,7 @@ async def chat(req: ChatMessageRequest, db: AsyncSession = Depends(get_db)):
         )
 
     try:
-        convo, user_msg, bot_msg, reply_text = await handle_user_message(
+        convo, user_msg, _bot_messages, replies = await handle_user_message(
             db,
             conversation_id=req.conversation_id,
             external_conversation_id=req.external_conversation_id,
@@ -59,7 +59,7 @@ async def chat(req: ChatMessageRequest, db: AsyncSession = Depends(get_db)):
 
     return ChatMessageResponse(
         conversation_id=convo.id,
-        reply=reply_text,
+        replies=replies,
         # messages=[
         #     {
         #         "sender_type": m.sender_type,

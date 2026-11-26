@@ -13,7 +13,7 @@ class ChatMessageRequest(BaseModel):
 
 class ChatMessageResponse(BaseModel):
     conversation_id: int
-    reply: str
+    replies: list[str]
     # messages: list[dict]
 
 

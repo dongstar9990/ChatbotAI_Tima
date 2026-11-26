@@ -44,7 +44,7 @@ async def upsert_conversation(
     )
     if existing:
         changed = False
-        for field in ("fullname", "phonenb"):
+        for field in ("fullname", "profile_pic", "phonenb"):
             value = getattr(data, field, None)
             if value is not None and value != getattr(existing, field, None):
                 setattr(existing, field, value)
@@ -58,6 +58,7 @@ async def upsert_conversation(
         external_conversation_id=data.external_conversation_id,
         channel_account_id=data.channel_account_id,
         fullname=data.fullname,
+        profile_pic=data.profile_pic,
         phonenb=data.phonenb,
         status=data.status,
     )
