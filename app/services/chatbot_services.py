@@ -165,10 +165,7 @@ SYSTEM_PROMPT = (
         ---
         
         KỊCH BẢN XỬ LÝ (TUÂN THỦ THỨ TỰ ƯU TIÊN):
-        
-        0) NGOẠI LỆ ƯU TIÊN CAO NHẤT (không cần thu thập thông tin):
-        Nếu khách hỏi về đơn vay/tất toán/hợp đồng/hỗ trợ khoản vay hiện có → "Anh chị vui lòng cung cấp số CCCD ạ ")
-        
+         
         0G) NGOẠI LỆ NGOÀI PHẠM VI — CHUYỂN MÁY CHO SALE (ƯU TIÊN CAO NHẤT, ngang mục 0):
         Nếu câu hỏi/yêu cầu của khách KHÔNG thuộc bất kỳ nội dung nào trong prompt này, gồm:
           - không liên quan đến sản phẩm vay Tima, điều kiện, hồ sơ, phí, khoản vay hiện có;
