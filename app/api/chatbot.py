@@ -36,8 +36,13 @@ async def chat(req: ChatMessageRequest, db: AsyncSession = Depends(get_db)):
             status_code=400,
             detail="Cần cung cấp conversation_id hoặc external_conversation_id",
         )
-    if not req.content.strip() and not req.image_url:
-        raise HTTPException(status_code=400, detail="Cần cung cấp content hoặc image_url")
+    if req.image_url and req.image_base64:
+        raise HTTPException(status_code=400, detail="Chỉ cung cấp image_url hoặc image_base64")
+    if not req.content.strip() and not req.image_url and not req.image_base64:
+        raise HTTPException(
+            status_code=400,
+            detail="Cần cung cấp content, image_url hoặc image_base64",
+        )
 
     try:
         convo, user_msg, _bot_messages, replies = await handle_user_message(
@@ -48,6 +53,8 @@ async def chat(req: ChatMessageRequest, db: AsyncSession = Depends(get_db)):
             sender_id=req.sender_id,
             content=req.content,
             image_url=req.image_url,
+            image_base64=req.image_base64,
+            image_mime_type=req.image_mime_type,
             external_message_id=req.external_message_id,
         )
 

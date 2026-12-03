@@ -1,8 +1,12 @@
+import base64
 import logging
+import tempfile
 import uuid
 from typing import List
 import re
 import json
+from urllib.parse import urljoin, urlsplit
+import httpx
 from openai import AsyncOpenAI, OpenAIError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -373,7 +377,71 @@ def _format_collected_info_note(collected_info: Dict[str, str]) -> str:
     )
 
 
-async def _analyze_customer_image(image_url: str) -> str:
+def _validate_customer_image_url(image_url: str) -> None:
+    parsed = urlsplit(image_url)
+    hostname = (parsed.hostname or "").lower()
+    if parsed.scheme != "https" or not (
+        hostname == "fbcdn.net" or hostname.endswith(".fbcdn.net")
+    ):
+        raise ValueError("image_url phải là HTTPS URL từ Facebook CDN (fbcdn.net)")
+
+
+async def _download_customer_image(image_url: str) -> str:
+    current_url = image_url
+    timeout = httpx.Timeout(20.0, connect=10.0)
+    async with httpx.AsyncClient(timeout=timeout, follow_redirects=False) as session:
+        for _ in range(4):
+            _validate_customer_image_url(current_url)
+            async with session.stream(
+                "GET", current_url, headers={"User-Agent": "Mozilla/5.0"}
+            ) as response:
+                if response.status_code in {301, 302, 303, 307, 308}:
+                    location = response.headers.get("location")
+                    if not location:
+                        raise ValueError("Ảnh chuyển hướng nhưng thiếu Location")
+                    current_url = urljoin(current_url, location)
+                    continue
+
+                response.raise_for_status()
+                mime_type = response.headers.get("content-type", "").split(";", 1)[0].lower()
+                if mime_type not in {"image/jpeg", "image/png", "image/webp", "image/gif"}:
+                    raise ValueError("URL không trả về định dạng ảnh được hỗ trợ")
+
+                with tempfile.NamedTemporaryFile(suffix=".image") as image_file:
+                    total_bytes = 0
+                    async for chunk in response.aiter_bytes():
+                        total_bytes += len(chunk)
+                        if total_bytes > 12_000_000:
+                            raise ValueError("Ảnh vượt quá giới hạn 12 MB")
+                        image_file.write(chunk)
+                    image_file.flush()
+                    image_file.seek(0)
+                    encoded = base64.b64encode(image_file.read()).decode("ascii")
+                return f"data:{mime_type};base64,{encoded}"
+
+    raise ValueError("Ảnh chuyển hướng quá nhiều lần")
+
+
+async def _analyze_customer_image(
+    image_url: str | None = None,
+    image_base64: str | None = None,
+    image_mime_type: str = "image/jpeg",
+) -> str:
+    image_input = None
+    if image_base64:
+        if image_base64.startswith("data:image/"):
+            image_input = image_base64
+        else:
+            image_input = f"data:{image_mime_type};base64,{image_base64}"
+    elif image_url:
+        try:
+            image_input = await _download_customer_image(image_url)
+        except (httpx.HTTPError, ValueError):
+            logger.exception("Could not download customer image")
+            return "Không tải được ảnh; hãy đề nghị khách gửi lại ảnh hoặc gửi ảnh trực tiếp."
+    if not image_input:
+        return "Không nhận được dữ liệu ảnh."
+
     try:
         result = await client.chat.completions.create(
             model=OPENAI_VISION_MODEL,
@@ -385,7 +453,9 @@ async def _analyze_customer_image(image_url: str) -> str:
                             "type": "text",
                             "text": (
                                 "Phân tích ảnh bằng tiếng Việt. Nếu ảnh có cảnh báo/lỗi, ưu tiên "
-                                "trích đúng nguyên văn nội dung cảnh báo và mô tả màn hình liên quan. "
+                                "phóng sự chú ý vào vùng chứa cảnh báo và đọc đúng nguyên văn nội dung. "
+                                "Với ảnh chụp màn hình, đọc các nhãn/trạng thái chữ nhỏ trước khi kết luận ảnh không rõ. "
+                                "Sau đó mô tả ngắn gọn màn hình liên quan. "
                                 "Đọc các chữ quan trọng khác nếu cần. Phân biệt rõ phần nào nhìn thấy "
                                 "và phần nào không đọc được; không đoán thông tin, không tự bịa thông tin , không đưa ra quyết "
                                 "định duyệt vay, không chép lại mật khẩu/OTP."
@@ -393,7 +463,7 @@ async def _analyze_customer_image(image_url: str) -> str:
                         },
                         {
                             "type": "image_url",
-                            "image_url": {"url": image_url, "detail": "auto"},
+                            "image_url": {"url": image_input, "detail": "high"},
                         },
                     ],
                 }
@@ -644,6 +714,8 @@ async def handle_user_message(
     sender_id: str,
     content: str,
     image_url: str | None = None,
+    image_base64: str | None = None,
+    image_mime_type: str = "image/jpeg",
     external_message_id: str | None = None,
     channel_account_id: int | None = None,
 ):
@@ -669,8 +741,12 @@ async def handle_user_message(
     image_context = None
     message_content = content.strip()
     message_type = "text"
-    if image_url:
-        image_context = await _analyze_customer_image(image_url)
+    if image_url or image_base64:
+        image_context = await _analyze_customer_image(
+            image_url=image_url,
+            image_base64=image_base64,
+            image_mime_type=image_mime_type,
+        )
         message_type = "image"
         image_note = f"[Mô tả ảnh khách gửi: {image_context}]"
         message_content = f"{message_content}\n{image_note}".strip() if message_content else image_note

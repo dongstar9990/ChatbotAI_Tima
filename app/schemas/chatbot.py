@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import Optional
+from typing import Literal, Optional
 
 
 class ChatMessageRequest(BaseModel):
@@ -10,6 +10,8 @@ class ChatMessageRequest(BaseModel):
     sender_id: str
     content: str = ""
     image_url: Optional[str] = Field(None, max_length=8192)
+    image_base64: Optional[str] = Field(None, max_length=20_000_000)
+    image_mime_type: Literal["image/jpeg", "image/png", "image/webp", "image/gif"] = "image/jpeg"
 
 
 class ChatMessageResponse(BaseModel):
