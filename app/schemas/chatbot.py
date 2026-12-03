@@ -8,7 +8,8 @@ class ChatMessageRequest(BaseModel):
     channel_account_id: Optional[int] = None
     external_message_id: Optional[str] = Field(None, max_length=255)
     sender_id: str
-    content: str
+    content: str = ""
+    image_url: Optional[str] = Field(None, max_length=8192)
 
 
 class ChatMessageResponse(BaseModel):
