@@ -380,10 +380,13 @@ def _format_collected_info_note(collected_info: Dict[str, str]) -> str:
 def _validate_customer_image_url(image_url: str) -> None:
     parsed = urlsplit(image_url)
     hostname = (parsed.hostname or "").lower()
-    if parsed.scheme != "https" or not (
-        hostname == "fbcdn.net" or hostname.endswith(".fbcdn.net")
-    ):
-        raise ValueError("image_url phải là HTTPS URL từ Facebook CDN (fbcdn.net)")
+    allowed_image_hosts = ("fbcdn.net", "zdn.vn")
+    allowed_host = any(
+        hostname == domain or hostname.endswith(f".{domain}")
+        for domain in allowed_image_hosts
+    )
+    if parsed.scheme != "https" or not allowed_host:
+        raise ValueError("image_url phải là HTTPS URL từ CDN Facebook hoặc Zalo")
 
 
 async def _download_customer_image(image_url: str) -> str:
@@ -404,8 +407,34 @@ async def _download_customer_image(image_url: str) -> str:
 
                 response.raise_for_status()
                 mime_type = response.headers.get("content-type", "").split(";", 1)[0].lower()
-                if mime_type not in {"image/jpeg", "image/png", "image/webp", "image/gif"}:
-                    raise ValueError("URL không trả về định dạng ảnh được hỗ trợ")
+                extension_mime_types = {
+                    ".jpg": "image/jpeg",
+                    ".jpeg": "image/jpeg",
+                    ".png": "image/png",
+                    ".webp": "image/webp",
+                    ".gif": "image/gif",
+                }
+                mime_type = {
+                    "image/jpg": "image/jpeg",
+                    "image/pjpeg": "image/jpeg",
+                    "image/x-png": "image/png",
+                }.get(mime_type, mime_type)
+                if mime_type in {"", "application/octet-stream", "binary/octet-stream"}:
+                    paths = [urlsplit(str(response.url)).path.lower(), urlsplit(image_url).path.lower()]
+                    suffix = next(
+                        (
+                            ext
+                            for path in paths
+                            for ext in extension_mime_types
+                            if path.endswith(ext)
+                        ),
+                        None,
+                    )
+                    mime_type = extension_mime_types.get(suffix, "")
+                if mime_type not in set(extension_mime_types.values()):
+                    raise ValueError(
+                        f"URL trả về Content-Type không được hỗ trợ ({mime_type or 'không rõ'})"
+                    )
 
                 with tempfile.NamedTemporaryFile(suffix=".image") as image_file:
                     total_bytes = 0
