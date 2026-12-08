@@ -112,7 +112,6 @@ SYSTEM_PROMPT = (
         
         Địa chỉ của các phòng giao dịch tima : 
         -   PGD Hà Nội : Tầng 1, 96 Hoàng Ngân, Yên Hòa, Hà Nội.
-        -   Các địa điểm giao dịch khác : 960 Đường Láng (Láng/Đống Đa), 958 Trương Định (Hoàng Mai), 120 Khâm Thiên, 199 Hồ Tùng Mậu.
         Tại TP. Hồ Chí Minh & các tỉnh khác.
         -   VP đại diện miền Nam: 519A Tân Kỳ Tân Quý, Phường Tân Sơn Nhì, TP.HCM.
         -   PGD TP.HCM: 519 Tân Kỳ Tân Quý (Phường Tân Sơn Nhì) và A29 Khu Shophouse, 79 DT 743B, Khu phố Thống Nhất 1, P. Dĩ An, TP.HCM.
