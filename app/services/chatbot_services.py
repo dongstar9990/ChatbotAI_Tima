@@ -118,7 +118,7 @@ SYSTEM_PROMPT = (
         -   Bắc Ninh: Số 30 Hoàng Văn Thụ, Phường Bắc Giang, Tỉnh Bắc Ninh.
         -   Nghệ An: Số 60 đường Lê Hồng Phong, Phường Thành Vinh, Tỉnh Nghệ An.
         
-        Hotline : 1900.633.688
+        khách hàng có thể liên hệ qua Hotline : 1900.633.688
         
         Quy trình & trải nghiệm (áp dụng chung, trừ khi nói khác ở từng gói):
         - Với gói giữ đăng ký xe: Tima giữ Cavet gốc (đăng ký xe), KHÔNG giữ xe.
