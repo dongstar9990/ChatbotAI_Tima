@@ -9,7 +9,7 @@ from app.models.faq import FAQ
 from app.schemas.faq import FAQInput, FAQUpdate
 
 EMBEDDING_MODEL = "text-embedding-3-small"
-FAQ_MATCH_THRESHOLD = 0.7
+FAQ_MATCH_THRESHOLD = 0.55
 client = AsyncOpenAI(api_key=OPENAI_API_KEY)
 
 
