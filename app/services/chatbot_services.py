@@ -503,7 +503,7 @@ async def _analyze_customer_image(
                     ],
                 }
             ],
-            max_tokens=300,
+            max_completion_tokens=300,
         )
         return (result.choices[0].message.content or "").strip() or "Không đọc được nội dung rõ ràng trong ảnh."
     except OpenAIError:
@@ -672,8 +672,7 @@ async def _summarize_older_history(
                     ),
                 },
             ],
-            temperature=0.1,
-            max_tokens=600,
+            max_completion_tokens=600,
         )
         summary = (result.choices[0].message.content or "").strip()
 
@@ -837,7 +836,6 @@ async def _generate_reply(
             conversation_phonenb=conversation_phonenb,
             conversation_summary=conversation_summary,
         ),
-        temperature=0.7,
         response_format={"type": "json_object"},
     )
     content = completion.choices[0].message.content or ""
