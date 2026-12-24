@@ -16,6 +16,7 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-6-luna")
 OPENAI_VISION_MODEL = os.getenv("OPENAI_VISION_MODEL", "gpt-6-luna")
 FAQ_ADMIN_API_KEY = os.getenv("FAQ_ADMIN_API_KEY")
+API_BEARER_TOKEN = os.getenv("API_BEARER_TOKEN")
 
 # Facebook Messenger Send API
 FB_GRAPH_API_VERSION = os.getenv("FB_GRAPH_API_VERSION", "v23.0")

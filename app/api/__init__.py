@@ -1,8 +1,9 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
 from app.api import conversation, message , chatbot ,channel_accounts, faq
+from app.core.security import require_api_bearer_token
 
-api_router = APIRouter()
+api_router = APIRouter(dependencies=[Depends(require_api_bearer_token)])
 
 api_router.include_router(conversation.router)
 
